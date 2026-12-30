@@ -10,7 +10,9 @@ with completed as(
 --
 -- group by category, product_name;
 select category, product_name, total_sold
-from (select category, product_name, max(total_sold) total_sold from completed group by category, product_name, completed.id order by completed.category, completed.id)
+from completed c1
+where total_sold = (select max(total_sold) from completed c2 where c1.category = c2.category)
+group by category, product_name, total_sold;
 
 
 

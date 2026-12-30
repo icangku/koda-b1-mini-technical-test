@@ -5,31 +5,49 @@ import java.util.List;
 import java.util.Map;
 
 public class Inventory {
-  public Map<Integer, Integer> initialStock;
+  public final Map<Integer, Integer> stock;
 
-  public Inventory(Map<Integer, Integer> initialize){
-    this.initialStock = initialize;
+  public Inventory(Map<Integer, Integer> initialStock)
+  {
+    this.stock = new HashMap<>(initialStock != null ? initialStock : Map.of());
   }
 
-  public void processOrder(List<OrderLine> orderLines){
-    Map<Integer, Integer> newHashMap = new HashMap<Integer, Integer>();
-    for (int i = 0; i < initialStock.size(); i++) {
-//      System.out.println(i);
-//      System.out.println(initialStock.size());
-//      System.out.println(initialStock.get(i));
-//      newHashMap.putIfAbsent(3, initialStock.get(i).intValue());
-      if (i < orderLines.size()){
-        OrderLine orderLine = orderLines.get(i);
-        if (initialStock.containsKey(orderLine.getId())) {
-          if ((orderLines.get(i).getQty() < initialStock.get(orderLine.getId()).intValue() )){
-            int stockInventory = this.initialStock.get(orderLine.getId()).intValue();
-            newHashMap.putIfAbsent(orderLine.getId(), stockInventory - orderLine.getQty());
-          }
-        }
+  public boolean processOrder(List<OrderLine> items){
+    if (items == null || items.isEmpty()){
+      return false;
+    }
+
+    Map<Integer, Integer> aggregatedOrders = new HashMap<>();
+    for (OrderLine item: items){
+      if (item == null || item.getQty() <= 0){
+        return false;
+      }
+
+      int productId = item.getId();
+      if(!stock.containsKey(productId)){
+        return false;
+      }
+      aggregatedOrders.merge(productId, item.getQty(), Integer::sum);
+    }
+
+    for (Map.Entry<Integer, Integer> entry : aggregatedOrders.entrySet()){
+      int productId = entry.getKey();
+      int requiredQty = entry.getValue();
+      if (stock.get(productId) < requiredQty){
+        return false;
       }
     }
 
-    this.initialStock = newHashMap;
-    System.out.println(String.valueOf(initialStock.values()));
+    for (Map.Entry<Integer, Integer> entry : aggregatedOrders.entrySet()){
+      int productId = entry.getKey();
+      int requiredQty = entry.getValue();
+      stock.put(productId, stock.get(productId) - requiredQty);
+    }
+
+    return true;
+  }
+
+  public int getStock(int productId){
+    return stock.getOrDefault(productId, 0);
   }
 }

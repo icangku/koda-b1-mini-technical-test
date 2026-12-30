@@ -51,6 +51,6 @@ void main() {
 //          new OrderLine(1, 3), new OrderLine(2, 10),
 //          new OrderLine(1, 6), new OrderLine(1, 5)
   );
-  inventory.processOrder(items);
 
+  System.out.println(inventory.processOrder(items));
 }
